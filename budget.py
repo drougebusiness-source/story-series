@@ -36,7 +36,7 @@ def spent_since(since: str) -> float:
     try:
         for line in LEDGER.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
-            if row["at"][:10] >= since:
+            if row["at"] >= since:  # since may be a date or an exact time
                 total += float(row["usd"])
     except FileNotFoundError:
         pass
