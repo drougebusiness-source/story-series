@@ -37,7 +37,7 @@ vote stays open meanwhile (the post job only ever posts the next episode in orde
 - **The first 2 seconds (owner, 2026-11-23: more views).** Every script starts with a `hook:` line (under 8
   words) that names the danger or the twist, e.g. `hook: He's deleted 11,000 people.` It is shown big on screen
   for the first 2 s, it is the first thing said or shown, and it opens the caption. Shot 1 shows the danger in
-  that same second (no slow world set-up before it; the "Last time…" beat comes right after the hook).
+  that same second (no slow world set-up before it; the decision line comes right after the hook).
 - **Votes from every platform.** Before writing, run `.venv/Scripts/python crosspost.py votes <series>` for each
   series: it adds the YouTube comment votes to the Instagram count in state.json (TikTok can't be counted).
 - **Engagement runs itself:** the account posts its own first comment ("👇 Comment A or B…"), GitHub's "Answer
@@ -49,8 +49,15 @@ vote stays open meanwhile (the post job only ever posts the next episode in orde
   (a comment line `# d20 roll: 14 (needed 13+)`) and shown on screen. Never re-roll.
 - Every script follows WRITING.md, the series' BRAND.md / SEASON1.md / FLOW.md / CANON.md, the episode-1 YAML
   format (`<series>/cartoon/ep1.yaml`), the locked voices in `cartoon/voices.yaml` (OWNER PICK: never change),
-  the existing sets in `cartoon/sets.yaml` (same place = same look), and the short form: 15-29 s, open on a
-  "Last time, you chose…" beat, end with the question spoken over the vote screen: "Vote A or B in the comments."
+  the existing sets in `cartoon/sets.yaml` (same place = same look), and the short form: 15-29 s, open on the
+  decision itself as a story fact ("Ezra copied his sister's file."), NEVER "Last time, the story chose / you
+  chose" (owner 12-01; qa.py fails it from EP3), end with the question spoken over the vote screen: "Vote A or B
+  in the comments."
+- **Mouths match the voice (owner 12-01).** A talking shot speaks its own line in the video and is voice-swapped
+  (same timing). Never `voice_tts:` on a talking shot (qa.py fails it). Accents come from the voice brief, which
+  the video prompt now includes.
+- **A thing that changes look between shots transforms on screen (owner 12-01, the Driftborn robot):**
+  `transform_out: '<colour>'` on the shot before the change (shake + flash, free). Better still, keep its design.
 - After a vote is used, append the canon line to `<series>/CANON.md`:
   `- Ep N "Title" (audience voted B, 12-5 | no votes: story chose A): what happened.`
 - Renders: `NO_NEW_VIDEO=1` for word/sound fixes, never filter voices, never post without `PASS.json`.

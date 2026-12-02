@@ -27,13 +27,15 @@ shots:
     in the picture.
   motion: The torchlight flickers across the shards.
   secs: 5
-  caption: Inside, the empty case. And every shard of glass is on the outside.
-  line: Inside, the empty case. <break time="0.8s" /> And every shard of glass is on the outside.
+  # owner 12-01: the old line ("Inside, the empty case. And every shard of glass is on the outside.") made no sense
+  caption: Inside, the case is empty. But its glass didn't fall in. It burst out.
+  line: Inside, the case is empty. <break time="0.8s" /> But its glass didn't fall in. <break time="0.5s" /> It burst out.
 - set: vault_corridor
   cast:
   - Wren Ashby
   - Crows
   framing: the same set, close-up on Wren's face, the raven on her head
+  owner_ok: '12-01 watched EP2: "For Roll for Fate, this is good" (only the narrator line and raven mouth to fix)'
   frame: Close-up of Wren beside the plinth, eyes wide, mouth open mid-word, pointing down at the shards; the small raven
     still perched on top of her head.
   motion: Wren looks from the shards to the empty case and back, then says her line, her face slowly dropping from triumph
@@ -53,7 +55,8 @@ shots:
   caption: 'CROWS: Ah. Yes. I may have left out that part.'
   line: Ah. <break time="0.4s" /> Yes. <break time="0.5s" /> I may have left out that part.
   continues: true
-  voice_tts: true
+  # 12-01: voice_tts removed (owner: the raven's beak didn't match the words); the shot speaks the line itself in
+  # Crows' French accent and is voice-swapped, so the beak and the voice line up
 choice:
   question: The case broke from the inside. Take it as proof, or tell the head of the Order?
   options:

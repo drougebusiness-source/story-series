@@ -47,26 +47,33 @@ shots:
     just started to glow soft teal in the dark corridor. No people in the picture.
   motion: The single eye flickers, then glows steady teal. Hold.
   secs: 3
+  transform_out: '0xA8FFF2'   # owner 12-01: the old robot visibly transforms into the woken Wick (shake + teal flash)
   caption: Then, the dead robot opens its one eye.
   line: Then, the dead robot opens its one eye.
   sfx:
   - sound: core_hum
     hold: true
     gain: 0.3
+  - sound: transform
+    at: 2.4
+    gain: 0.35
 - set: wreck_inside
   cast:
   - Wick
   - Kael Torvin
   framing: the same set, medium shot of the robot and Kael
-  frame: (the last frame of the shot before, widened) The huge rusted robot, its one eye glowing teal, slowly lifting its
-    head; Kael frozen beside it on one knee, mid double-take, hand still on the hatch.
-  motion: The robot slowly raises its head toward Kael and speaks; the teal glow of its eye and its chest pulse with each
-    word. Kael's jaw drops in a big comic double-take and he scoots back on his heels. Small, slow movements.
+  frame: Three-quarter view from the front. On the left, the big old rusty mining machine from the shot before sits
+    against the wall, its one round lamp and its chest panel glowing soft teal, its round top turned toward Kael. On
+    the right, Kael sits on the floor with a surprised cartoon face, mouth open, looking up at it. Both fully in
+    frame, the same size and place for the whole shot.
+  motion: Locked camera, no zoom. The robot's eye and chest glow pulse gently with each word while its head tilts a
+    little toward Kael. Kael stays where he is, frozen, only blinking and leaning back slightly. Very small, slow,
+    smooth movements; nobody changes position.
   secs: 5
   caption: 'WICK: Ah. You found my heart. Thank you, little thief.'
   line: Ah. <break time="0.5s" /> You found my heart. <break time="0.6s" /> Thank you, little thief.
-  voice_tts: true
-  continues: true
+  # 12-01: voice_tts removed: the line is now the shot's own speech voice-swapped, so Wick's mouth matches (owner)
+  # 12-01: was `continues` (zoom out from shot 3's close-up): the video model made Kael jump in mid-shot 3 times
   sfx:
   - sound: core_hum
     hold: true

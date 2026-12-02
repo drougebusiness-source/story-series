@@ -16,6 +16,7 @@ wren:
 crows:
   name: Crows
   brief: a sly black raven from far away; dry, smug, silky voice with a clear French accent, owner 11-16, never in a hurry
+  # owner 12-01: "Keep as is": on talking shots the beak-matched voice swap (British-sounding) beats the French accent
   kokoro: im_nicola     # free test picks in out/voices/crows-accent-test.wav
   gemini: Puck
   eleven: kiw9hkUW1gcPQwsQSs4e     # OWNER PICK 2026-11-19 (the owner chose this voice; never change it without asking)

@@ -32,6 +32,13 @@ Six hook shapes that work. Each one comes from a reel that's winning right now:
 **Hook test:** would a stranger who is mid-scroll stop? Can you say in five words the question line 1
 plants? If not, rewrite it.
 
+**The outsider test (owner 2026-11-27).** Picture someone who scrolled in from a cooking video and has never
+prepped, never seen this series and doesn't know Mo. Line 1 must give *them* a reason to stay before any
+context: a danger to them or their family, a mystery, a problem, a decision, or a memory everyone shares
+(nostalgia). If caring needs niche knowledge ("Myth #4: generator placement"), it only reaches people already
+in the niche and stalls there. Rewrite it so it reaches anyone ("This mistake kills families every winter").
+Same video, wider door.
+
 **Write ten hooks and keep the best one, never the first.** The first idea is the one every other writer
 (and every AI) also had.
 
@@ -90,8 +97,11 @@ inevitable*: when the reveal lands, the viewer replays the story and sees it was
   the head knows.
 - **Complete stories** end on the turn (section 3), then one human beat. Never end on a moral, a summary or "and
   that's when everything changed".
-- **JIC** endings land the lesson as a *consequence* the viewer just watched happen, then the kit line from
-  STYLE.md.
+- **JIC full videos** land the lesson as a *consequence* the viewer just watched happen, then the kit line
+  from STYLE.md.
+- **Shorts just end (owner 2026-11-27).** The last line is the payoff, then cut. No kit line, no "follow",
+  "subscribe", "link below" or "thanks for watching": viewers swipe the moment they sense the end, and that drop
+  costs reach. The ask goes in the caption. (Story-series vote cards are the payoff, so they stay.)
 
 ## 6. The flat-writing ban list
 
@@ -118,9 +128,10 @@ spoken line):
 - Last 10 s: a reveal, then a choice with a clock. Each caption must make sense read on its own *and* pull the
   viewer into the next shot.
 - **No teaser and no vote recap (owner, 2026-11-17: "it adds too much").** Episodes are 15-29 s, never over 30.
-  Open straight on the hook. An episode after a vote picks up the choice *inside the story* in its first line: not
-  "Option B won", but "You chose to copy the file. Now the chip is in his shoe, and Kols is searching everyone at
-  the gate."
+  Open straight on the hook. An episode after a vote states the decision itself in its first line, as a fact
+  *inside the story*: "Ezra copied his sister's file." Never "Last time, the story chose", never "Last time, you
+  chose", never "Option B won" (owner 12-01: "you can just say what the decision was"). Then straight on: "Now
+  the chip is in his shoe, and Kols is searching everyone at the gate."
 - Character entrances are shown, mouths move when people talk, and a world looks the same every time
   (story-series memory rules).
 
@@ -134,7 +145,8 @@ format):
 - The fact-check rules in STYLE.md still win over style, every time.
 
 **JIC myth Shorts:** the hook is someone about to make the mistake. The myth is the trap. The truth lands at
-about 70% through, and the final beat shows the right move.
+about 70% through, and the final beat shows the right move, then the Short ends: no "kit list is on our
+channel page" line any more.
 
 ## 8. The writer's loop (every script, every time)
 

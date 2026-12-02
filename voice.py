@@ -342,6 +342,13 @@ def _transcriber_ok(a: np.ndarray, text: str) -> tuple[bool, str]:
         return True, ""
 
 
+def _has_burst(a: np.ndarray) -> bool:
+    """The gate's static/click-burst rule (audio_check), run on one 24 kHz take as it will sound in the episode."""
+    b = _decode(None, pcm=a, extra="highpass=f=80")
+    ratio = NOISE_RATIO_DB + 20 * np.log10(MIX / RATE)
+    return any(r > ratio and (s1 - s0) >= int(MIX * 0.02) for s0, s1, r in _bursts(b, MIX, -45.0))
+
+
 def _phrase_take(text: str, voice_id: str, speed: float, tries: int = 4) -> np.ndarray:
     """One phrase, recorded fresh on its own and checked: brightness against this voice, the transcriber and the
     listener (heard twice). Re-recorded up to `tries`; the best take is kept."""
@@ -352,12 +359,14 @@ def _phrase_take(text: str, voice_id: str, speed: float, tries: int = 4) -> np.n
         dull = bright < 0.7 * voice_brightness(voice_id)
         ok_t, miss_t = _transcriber_ok(a, text)
         ok_l, miss_l = (False, "skipped: dull take") if dull else _listener_ok(a, text)
-        key = (not dull) + ok_t + ok_l, bright
+        burst = _has_burst(a)                    # 12-01: a harsh "s" the gate calls static (LAST DRAFT ep2 "it's")
+        key = (not dull) + ok_t + ok_l + (not burst), bright
         if best_key is None or key > best_key:
             best, best_key = a, key
-        if not dull and ok_t and ok_l:
+        if not dull and ok_t and ok_l and not burst:
             break
-        print(f"  retake {k + 1} for {text[:40]!r}: brightness {bright:.2f} | transcriber {miss_t or 'ok'} | listener {miss_l}")
+        print(f"  retake {k + 1} for {text[:40]!r}: brightness {bright:.2f} | transcriber {miss_t or 'ok'} | listener {miss_l}"
+              f"{' | static burst' if burst else ''}")
     return trim_silence(best, RATE)
 
 
@@ -653,6 +662,30 @@ def timeline(slug: str, ep_name: str = "ep1") -> list[tuple[float, np.ndarray | 
     return out
 
 
+def drop_dead_air(m: np.ndarray, floor: float = 5e-4, min_ms: int = 80) -> np.ndarray:
+    """Cut near-silent stretches (10 ms frames under `floor`, at least `min_ms` long) out of a sound bed, so a quiet
+    moment in the recording never becomes a dead-silent gap in the episode. The cut edges are already near silence."""
+    w = int(MIX * 0.01)
+    n = len(m) // w
+    if n == 0:
+        return m
+    quiet = np.abs(m[: n * w].reshape(n, w)).max(1) < floor
+    keep = np.ones(n, bool)
+    i = 0
+    while i < n:
+        if quiet[i]:
+            j = i
+            while j < n and quiet[j]:
+                j += 1
+            if (j - i) * 10 >= min_ms:
+                keep[i + 2:j - 2] = False                # leave 20 ms each side as a soft join
+            i = j
+        else:
+            i += 1
+    out = np.concatenate([m[: n * w].reshape(n, w)[keep].ravel(), m[n * w:]])
+    return out if len(out) > MIX else m
+
+
 MASTER_LUFS = -15.0       # finished episodes: about Instagram's playback loudness, so nothing gets turned down or up
 
 
@@ -735,6 +768,7 @@ def voiced(slug: str, ep_name: str = "ep1"):
             continue
         m = _decode(f)
         m = m / (np.sqrt(np.mean(m ** 2)) or 1) * BED_RMS   # quiet bed under the voices
+        m = drop_dead_air(m)                             # 12-01: a hush inside the hallway bed made a dead-silent gap
         a0, a1 = max(0, int(MIX * start_s) - (xf // 2 if k else 0)), min(n, int(MIX * (start_s + dur)) + xf // 2)
         seg = np.resize(m, a1 - a0).copy()               # loops if the bed is shorter than the scene
         seg[:xf] *= np.linspace(0, 1, min(xf, len(seg)))[: len(seg[:xf])] if k else 1

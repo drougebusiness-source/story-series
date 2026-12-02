@@ -15,11 +15,14 @@ shots:
   caption: Last time, the story chose. You woke the group, and told them about Dani's arm.
   line: Last time, the story chose. <break time="0.6s" /> You woke the group, and told them about Dani's arm.
 - set: school_hallway
-  cast:
-  - Rook
+  cast: []  # Rook's full-body ref kept adding a 3rd hand (12-01)
   framing: the same set, close-up at the edge of the lantern light
-  frame: Close-up of a weathered man's big hands at the edge of the lantern light, sliding one single brass bullet into a
-    hunting rifle. His face is above the light, in black shadow. Everything else is dark.
+  owner_ok: '12-01 watched EP2: "Last draft is good"'
+  closeup: true
+  frame: First-person view looking down at a rifle held across a man's lap. Exactly two hands in the whole picture,
+    one on each side. His LEFT hand grips the wooden stock from below. His RIGHT hand pushes one single brass bullet
+    into the open bolt of an old wooden bolt-action hunting rifle with a scope (no magazine). No other hands or arms.
+    Lantern light on the hands and rifle; everything else is dark.
   motion: The bullet slides in. The bolt closes slowly. Long hold.
   secs: 5
   caption: Rook, the stranger with the rifle, says nothing. He loads one bullet.
@@ -40,11 +43,14 @@ shots:
   caption: 'DANI: Mister Mercer, it''s not what you think. It wasn''t one of them.'
   line: Mister Mercer, <break time="0.3s" /> it's not what you think. <break time="0.6s" /> It wasn't one of them.
 - set: school_hallway
-  cast:
-  - Rook
+  cast: []  # Rook's ref kept adding his head (12-01)
   framing: the same set, the corkboard, with Rook's shoulder in the foreground
-  frame: The corkboard in the lantern light, the sheet with seven tally marks pinned beside the map. In the near foreground,
-    out of focus, the dark shoulder of a man and the barrel of a rifle pointing at the floor.
+  closeup: true
+  frame: The corkboard fills most of the picture, close and brightly lit by warm orange lantern light from below; the
+    sheet with exactly seven tally marks (one group of five crossed, then two) pinned beside the hand-drawn map is
+    clearly readable. At the very bottom-left corner only, a dark blurry out-of-focus shape of a jacket shoulder, cut
+    off by the frame edge below the neck (no head, no face, no hair), and the slim wooden barrel of a scoped hunting
+    rifle pointing at the floor.
   motion: The rifle barrel lifts slowly toward the far end of the hall and out of frame. The seven marks stay in focus.
   secs: 4
   caption: 'ROOK: A bite means a bullet, teacher. You wrote that rule.'

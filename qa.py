@@ -325,6 +325,16 @@ def gate(slug: str, ep: str = "ep1", ai: bool = True) -> bool:
     fail += [f"sound: {p}" for p in voice.audio_check(final, label=final.name) if "dead-silent" in p]
     fail += [f"talking over: {p}" for p in overlaps(lines)]
     fail += [f"caption: {p}" for p in caption_mismatch(shots)]
+    # owner 12-01: "always make sure that when we animate someone's mouth, it matches the voice". A talking shot must
+    # use its own animated speech, voice-swapped (same timing); a separately read line (voice_tts) never lines up.
+    # owner 12-01: open on the decision itself ("Ezra copied his sister's file."), never "Last time, the story/you
+    # chose". EP2 was already approved with it, so this holds from EP3 on.
+    first = str(shots[0].get("line") or shots[0].get("caption", "")) if shots else ""
+    if ep.startswith("ep") and ep[2:].isdigit() and int(ep[2:]) >= 3 and re.match(r"\s*last time", first, re.I):
+        fail.append("opening: shot 1 starts with \"Last time\": state the decision itself (\"Ezra copied his sister's file.\")")
+    fail += [f"lip-sync: shot {i} lays a separately read line over a talking mouth (voice_tts): remove it so the "
+             f"shot's own speech is voice-swapped" for i, sh in enumerate(shots, 1)
+             if sh.get("voice_tts") and voice.lipsync_line(ROOT / slug, sh)[0]]
     fail += [f"mix: {p}" for p in background_check(speech, qa_dir / "background.wav", rate)]
     cast = voice.load_voices(ROOT / slug)
     for ln in lines:                                     # a take much duller than its own voice (S/T sounds lost) fails

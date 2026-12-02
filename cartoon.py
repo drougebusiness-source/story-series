@@ -9,6 +9,7 @@ Fixes:  python cartoon.py <series> <ep> recast "<Name>"  (uses <series>/cartoon/
         python cartoon.py <series> <ep> redo 2 3 [--video-only]
 """
 import base64
+import re
 import subprocess
 import sys
 import tempfile
@@ -150,9 +151,14 @@ class Episode:
             cast = shot.get("cast", [])
             imgs = [_jpeg(self.set_plate(shot["set"]))] + [_jpeg(self.cast_ref(c)) for c in cast]
             who = "; ".join(f"image {k + 2} is {c}{self.note(c)}" for k, c in enumerate(cast))
-            path.write_bytes(paint(
+            setting = (                                  # 12-01: "keep the set EXACTLY" kept close-ups wide 4 times
+                f"Image 1 is the background set: this is a TIGHT CLOSE-UP inside it, so most of the set is out of frame; "
+                f"keep only its colours, materials and lighting ({shot.get('framing', '')}). The subject fills the frame. "
+                if shot.get("closeup") else
                 f"Image 1 is the background set: keep it EXACTLY, the same architecture, props, colours and lighting; "
-                f"do not redesign, add or remove anything in it ({shot.get('framing', 'same framing as image 1')}). "
+                f"do not redesign, add or remove anything in it ({shot.get('framing', 'same framing as image 1')}). ")
+            path.write_bytes(paint(
+                setting +
                 f"{who + ': keep each character design exactly (face, hair, outfit, colours). ' if cast else ''}"
                 f"Draw this moment in that set: {shot['frame']} {STYLE} {self.tone} Vertical 9:16. Keep heads fully inside the "
                 f"frame. {NO_TEXT}", imgs))
@@ -241,7 +247,8 @@ class Episode:
                 png, wav, rc = tmp / "recap.png", tmp / "recap.wav", tmp / "recap.mp4"
                 reel.recap_card(self.s, r["question"], r["options"], r.get("counts", {}), r["chosen"]).save(png)
                 v = voice.load_voices(self.s.dir)
-                line = voice.say(r.get("line") or f"Last time, you chose {r['chosen']}.", v.get("narrator"))
+                line = voice.say(r.get("line") or f"{r['options'].get(r['chosen'], r['chosen'])}.",   # owner 12-01: say
+                                 v.get("narrator"))                     # the decision, not "Last time, you chose"
                 line = voice._decode(None, pcm=line, extra="highpass=f=80")       # same cleaning as story lines
                 line = voice._fade(line / (np.abs(line).max() or 1) * 0.85, int(voice.MIX * 0.02))
                 secs = max(2.6, len(line) / voice.MIX + 0.9)
@@ -283,10 +290,9 @@ class Episode:
                  f"z='1.12-0.12*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'",       # slow pull out
                  f"z='1.1':x='(iw-iw/zoom)*on/{frames}':y='ih/2-(ih/zoom/2)'",                  # slow drift sideways
                  f"z='1+0.1*on/{frames}':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*(1-on/{frames})'"]  # push in, rising
-        run(["ffmpeg", "-v", "error", "-y", "-i", str(key), "-filter_complex",
-             f"[0]scale={reel.W * 2}:{reel.H * 2}:force_original_aspect_ratio=increase,crop={reel.W * 2}:{reel.H * 2},"
-             f"zoompan={moves[{'in': 0, 'out': 1, 'drift': 2, 'rise': 3}[move] if move else (i - 1) % 4]}:d={frames}:s={reel.W}x{reel.H}:fps={reel.FPS},format=yuv420p",
-             "-frames:v", str(frames), "-c:v", "libx264", "-crf", "18", str(out)])
+        del moves   # owner 12-01: COMPLIANT's camera was shaky. ffmpeg's zoompan snaps the view to whole pixels every
+        #             frame, so a slow push-in judders. The same four moves are now drawn with sub-pixel accuracy.
+        smooth_move(key, out, frames, {'in': 0, 'out': 1, 'drift': 2, 'rise': 3}[move] if move else (i - 1) % 4)
 
     def _animate(self, key: bytes, prompt: str, secs: int) -> bytes:
         """The video model, retried once with calmer wording if its safety filter blocks the shot."""
@@ -309,8 +315,13 @@ class Episode:
         who, text, entry = voice.lipsync_line(self.s.dir, shot)
         if not who:
             return ""
+        text = re.sub(r"\s*<break[^>]*>\s*", " ... ", text)   # a pause, not tag text read by the video model
         return (f" {entry.get('name', who.title())} says, out loud and clearly, exactly these words and nothing else: "
                 f"\"{text}\" {'They shout it.' if shot.get('shout') else 'They say it at a normal, calm speaking volume: no shouting, no yelling.'} "
+                # 12-01: the voice swap keeps this delivery's timing AND accent, so the accent must be spoken here
+                # (a separately read line never matched the mouth: owner, "always make sure the mouth matches")
+                f"{'Their voice: ' + entry['brief'].strip() + '. ' if entry.get('brief') else ''}"
+                f"{''.join(f'They speak English with a thick, unmistakable {m} accent on every word. ' for m in re.findall(r'(\w+) accent', entry.get('brief', ''))[:1] if m.lower() not in ('no', 'any', 'an', 'the'))}"
                 f"Their mouth moves in sync with every word and closes when they finish. Everyone else "
                 f"keeps their mouth closed. Sound: only {entry.get('name', who.title())}'s voice, no music, no other "
                 f"voices. No subtitles or written words.")
@@ -331,7 +342,7 @@ class Episode:
 
     def _finish(self, raw: Path, shot: dict, secs: float, out: Path, ov: Path) -> Path:
         """Shot clip of exactly `secs`: a shot that needs more room for its line plays up to 20% slower, then holds."""
-        reel.caption_overlay(self.s, shot.get("caption", ""), 1).save(ov)
+        reel.caption_overlay(self.s, shot.get("caption", ""), int(self.ep_name.removeprefix("ep"))).save(ov)   # was 1: EP2 showed "EP 1" (owner 12-01)
         have = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                      str(raw)], capture_output=True, text=True, check=True).stdout)
         slow = min(1.2, secs / have) if secs > have else 1.0
@@ -345,10 +356,31 @@ class Episode:
             hook_in = ["-i", str(hp)]
             hook_fx = f"[vo0][3]overlay=0:0:enable='lt(t,{reel.HOOK_SECS})'[vh];"
         vo = "vh" if hook else "vo0"
+        # owner 12-01 (DRIFTBORN EP2): when a thing changes design between shots (the dead robot -> the woken Wick),
+        # show it transforming: `transform_out: <colour>` on the shot before the change = the last 0.6 s shake and
+        # flash to that colour; the next shot opens out of the flash in 0.35 s. Lengths and audio are unchanged.
+        shots = self.ep.get("shots", [])
+        k = next((j for j, s in enumerate(shots) if s is shot), -1)
+        tf_out = shot.get("transform_out")
+        tf_in = shots[k - 1].get("transform_out") if k > 0 else None
+        W, H = reel.W, reel.H
+        if tf_out:
+            t0 = max(0.0, secs - 0.6)
+            frame = (f"scale={int(W * 1.06)}:{int(H * 1.06)}:force_original_aspect_ratio=increase,crop={W}:{H}:"
+                     f"x='(iw-ow)/2+if(gt(t,{t0:.2f}),16*sin(80*t)*(t-{t0:.2f})/0.6,0)':"
+                     f"y='(ih-oh)/2+if(gt(t,{t0:.2f}),12*cos(65*t)*(t-{t0:.2f})/0.6,0)',")
+            flash = (f"color=c={tf_out}:s={W}x{H}:d={secs:.2f}:r={reel.FPS},format=rgba,"
+                     f"fade=t=in:st={t0:.2f}:d={secs - t0:.2f}:alpha=1[fl];[vf][fl]overlay=0:0[v];")
+        elif tf_in:
+            frame = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+            flash = (f"color=c={tf_in}:s={W}x{H}:d=0.35:r={reel.FPS},format=rgba,"
+                     f"fade=t=out:st=0:d=0.35:alpha=1[fl];[vf][fl]overlay=0:0:eof_action=pass[v];")
+        else:
+            frame, flash = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},", ""
+        first = f"[0:v]{fit}{frame}fps={reel.FPS}[{'vf' if flash else 'v'}];{flash}"
         run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-i", str(ov), "-f", "lavfi", "-i",
              "anullsrc=r=48000:cl=stereo", *hook_in, "-filter_complex",
-             f"[0:v]{fit}scale={reel.W}:{reel.H}:force_original_aspect_ratio=increase,crop={reel.W}:{reel.H},"
-             f"fps={reel.FPS}[v];[v][1]overlay=0:0[vo0];{hook_fx}[{vo}]format=yuv420p[vo];"
+             f"{first}[v][1]overlay=0:0[vo0];{hook_fx}[{vo}]format=yuv420p[vo];"
              + ("[0:a][2:a]amix=inputs=2:duration=first[ao]" if has_audio else "[2:a]anull[ao]"),
              "-map", "[vo]", "-map", "[ao]", "-t", f"{secs:.2f}", "-c:v", "libx264", "-crf", "19",
              "-c:a", "aac", "-ar", "48000", "-ac", "2", str(out)])
@@ -369,6 +401,32 @@ class Episode:
              "anullsrc=r=48000:cl=stereo", "-t", f"{secs:.2f}", "-vf", "format=yuv420p", "-r", str(reel.FPS),
              "-c:v", "libx264", "-c:a", "aac", "-ar", "48000", "-ac", "2", str(cc)])
         return cc
+
+
+def smooth_move(key: Path, out: Path, frames: int, kind: int):
+    """A slow camera move over one picture, every frame cut out at exact (fractional) coordinates and resampled, so
+    there is no pixel-step judder. kind: 0 push in, 1 pull out, 2 drift sideways, 3 push in while rising."""
+    W, H = reel.W, reel.H
+    img = Image.open(key).convert("RGB")
+    s = max(2 * W / img.width, 2 * H / img.height)     # cover a 2x canvas, centred (as before)
+    img = img.resize((round(img.width * s), round(img.height * s)), Image.LANCZOS)
+    l, t = (img.width - 2 * W) / 2, (img.height - 2 * H) / 2
+    iw, ih = 2 * W, 2 * H
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                          "-r", str(reel.FPS), "-i", "pipe:0", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-crf", "18",
+                          str(out)], stdin=subprocess.PIPE)
+    for on in range(frames):
+        f = on / max(1, frames - 1)
+        ease = f * f * (3 - 2 * f)                        # starts and stops softly
+        z = [1 + 0.12 * ease, 1.12 - 0.12 * ease, 1.1, 1 + 0.1 * ease][kind]
+        w, h = iw / z, ih / z
+        x = (iw - w) * ease if kind == 2 else (iw - w) / 2
+        y = (ih - h) * (1 - ease) if kind == 3 else (ih - h) / 2
+        fr = img.transform((W, H), Image.Transform.EXTENT, (l + x, t + y, l + x + w, t + y + h), Image.BICUBIC)
+        p.stdin.write(fr.tobytes())
+    p.stdin.close()
+    if p.wait():
+        raise RuntimeError(f"camera move failed for {key}")
 
 
 def run(cmd):
