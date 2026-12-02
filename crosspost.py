@@ -235,6 +235,9 @@ def tiktok_schedule(account: str, video: Path, caption: str, when: datetime) -> 
 def schedule(slug: str, ep: str, video: Path | None = None, post: dict | None = None) -> dict:
     """Queue episode `ep` on YouTube and TikTok for the series' next slot. Idempotent per platform."""
     c = cfg(slug)
+    if c.get("instagram_only"):                         # owner 12-01: "these 4 are instagram only"
+        print(f"– {slug}: Instagram only (series.yaml instagram_only), no YouTube/TikTok")
+        return {}
     n = int(ep.removeprefix("ep"))
     if post is None or video is None:
         gate = json.loads((ROOT / "out" / "qa" / f"{slug}-{ep}" / "PASS.json").read_text(encoding="utf-8"))
@@ -273,6 +276,8 @@ def schedule(slug: str, ep: str, video: Path | None = None, post: dict | None = 
 
 def add_youtube_votes(slug: str) -> int:
     """Merge YouTube comment votes into the last posted episode's result (after GitHub counted Instagram)."""
+    if cfg(slug).get("instagram_only"):                 # owner 12-01: Instagram only, no YouTube votes to add
+        return 0
     state_p = ROOT / slug / "state.json"
     state = json.loads(state_p.read_text(encoding="utf-8"))
     ep = state["episodes"][-1] if state["episodes"] else None
