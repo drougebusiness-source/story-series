@@ -290,6 +290,10 @@ def gate(slug: str, ep: str = "ep1", ai: bool = True) -> bool:
         return False
     (qa_dir / "PASS.json").unlink(missing_ok=True)
     fail, warn = [], []
+    # the vote (owner 2026-12-02: one-word votes must be countable)
+    from stories.votes import check_words
+    script = yaml.safe_load((ROOT / slug / "cartoon" / f"{ep}.yaml").read_text(encoding="utf-8"))
+    fail += [f"vote: {p}" for p in check_words(script.get("choice") or {})]
     # pictures
     prev_last = None
     for i, shot in enumerate(shots, 1):

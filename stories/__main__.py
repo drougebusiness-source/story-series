@@ -72,7 +72,7 @@ def count_last_vote(series: Series, prev: dict | None, acct: Account | None) -> 
     try:
         own = acct.username()
         result = votes.tally(acct.comments(prev["media_id"]), list(prev["choice"]["options"]), prev["posted_at"], own,
-                             prev.get("close_at", ""))
+                             prev.get("close_at", ""), votes.vote_words(prev["choice"]))
     except PostError as e:
         log.warning("couldn't read the comments, the story will choose: %s", e)
         prev["result"] = {"counts": {}, "total": 0, "winner": None, "share": 0, "error": str(e)[:200]}
@@ -173,8 +173,9 @@ FIRST_COMMENT = "👇 Comment {letters}. The votes decide what happens next."
 
 
 def cartoon_caption(series: Series, post: dict, now: datetime, prev: dict | None = None) -> str:
-    opts = "\n".join(f"{k}: {v}" for k, v in post["options"].items())
-    letters = " or ".join(post["options"])
+    words = votes.vote_words(post)
+    opts = "\n".join(f"{words.get(k, k)}: {v}" for k, v in post["options"].items())
+    letters = votes.call_line(post)
     head = "\n\n".join(x for x in (post.get("hook", ""), credit_line(prev)) if x)
     return (f"{head + chr(10) + chr(10) if head else ''}EP {post['n']}: {post['title']}\n\n{post['question']}\n{opts}\n\n"
             f"Comment {letters}. Voting closes {schedule.close_words(now)}. Most votes wins. "
@@ -225,12 +226,13 @@ def cmd_post(slug: str) -> int:
         time.sleep(30)
         posted = acct.post_reel(video, text, post.get("thumb_offset_ms"))
     try:   # our own first comment, so the comment box isn't empty (best effort: never fails the post)
-        acct.comment(posted["media_id"], FIRST_COMMENT.format(letters=" or ".join(post["options"])))
+        acct.comment(posted["media_id"], FIRST_COMMENT.format(letters=votes.call_line(post)))
     except (PostError, KeyError) as e:
         log.warning("first comment failed: %s", e)
     when = datetime.strptime(posted["posted_at"].replace("Z", "+0000"), "%Y-%m-%dT%H:%M:%S%z")         if posted.get("posted_at") else now
     ep = {"n": n, "title": post["title"], "kind": "cartoon",
-          "choice": {"question": post["question"], "options": post["options"]},
+          "choice": {"question": post["question"], "options": post["options"],
+                     **({"words": post["words"]} if votes.vote_words(post) else {})},
           **posted, "close_at": schedule.iso(schedule.close_time(when))}
     eps.append(ep)
     series.save_state(state)
@@ -281,11 +283,12 @@ def cmd_engage() -> int:
         for c in comments:
             if c.get("id") in done or (c.get("username") or "").lower() == own or sent >= MAX_REPLIES:
                 continue
-            v = votes.parse_vote(c.get("text", ""), list(ep["choice"]["options"]))
+            words = votes.vote_words(ep["choice"])
+            v = votes.parse_vote(c.get("text", ""), list(ep["choice"]["options"]), words)
             if not v:
                 continue
             try:
-                acct.reply(c["id"], f"{v} counted 🗳️ ({ep['choice']['options'][v]})")
+                acct.reply(c["id"], f"{words.get(v, v)} counted 🗳️ ({ep['choice']['options'][v]})")
             except PostError as e:
                 print(f"{series.title}: ⚠️ reply failed: {e}")
                 break

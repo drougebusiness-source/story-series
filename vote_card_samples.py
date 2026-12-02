@@ -46,7 +46,14 @@ def screen_text(s, ep):
     y = centred(s.cfg.get("vote_line", "YOU DECIDE."), head(50), y + 20, teal)
     y = centred(ep["choice"]["question"], head(66), y + 30, (230, 255, 250))
     y += 50
+    from stories.votes import call_line, vote_words
+    words = vote_words(ep["choice"])    # owner 2026-12-02: one-word votes
     for letter, label in ep["choice"]["options"].items():
+        if words:   # the word on its own line, the label under it
+            y = centred(words[letter], head(76), y, teal)
+            y = centred(label, body(44), y + 4, (230, 255, 250))
+            y += 40
+            continue
         d.rectangle([x0 + 60, y, x0 + 160, y + 100], outline=teal, width=5)
         lf = head(70)
         d.text((x0 + 110 - d.textlength(letter, font=lf) / 2, y + 6), letter, font=lf, fill=teal)
@@ -55,7 +62,7 @@ def screen_text(s, ep):
             d.text((x0 + 190, yy), line, font=body(46), fill=(230, 255, 250))
             yy += 54
         y = max(y + 135, yy + 30)
-    y = centred("COMMENT " + " OR ".join(ep["choice"]["options"]), head(54), y + 30, amber)
+    y = centred("COMMENT " + call_line(ep["choice"]), head(54), y + 30, amber)
     centred("Voting closes in 24 h. No votes? The story chooses.", body(30), y + 14, (170, 220, 210))
     glow = layer.filter(ImageFilter.GaussianBlur(8))
     out = Image.alpha_composite(glow, layer)

@@ -77,8 +77,26 @@ def placeholder(series: Series, scene: dict, i: int) -> bytes:
     return buf.getvalue()
 
 
-def caption_overlay(series: Series, text: str, n: int, hi: int | None = None) -> Image.Image:
-    """The scene caption. hi: index of the word being spoken (narrated episodes), drawn in the accent colour."""
+def stat_badge(d: ImageDraw.ImageDraw, series: Series, stat: str):
+    """The running stat (owner 2026-12-02, from the Milton reel's "DAYS LEFT 30 / REGRET 0%"): one small box in the
+    top-right corner on every shot, e.g. "SUSPICION 35%". The votes move it; the episode yaml says its value."""
+    bg, fg, acc = (_rgb(series.color(k)) for k in ("bg", "fg", "accent"))
+    name, _, value = stat.strip().upper().rpartition(" ")
+    name = name or value
+    value = value if name != value else ""
+    fn, fv = _font(series.font("body"), 30), _font(series.font("head"), 58)
+    w = int(max(d.textlength(name, font=fn), d.textlength(value, font=fv))) + 48
+    x1, y0 = W - 60, 70
+    x0 = x1 - w
+    d.rectangle([x0, y0, x1, y0 + (118 if value else 64)], fill=bg + (215,), outline=acc, width=4)
+    d.text((x0 + 24, y0 + 14), name, font=fn, fill=fg)
+    if value:
+        d.text((x0 + 24, y0 + 48), value, font=fv, fill=acc)
+
+
+def caption_overlay(series: Series, text: str, n: int, hi: int | None = None, stat: str = "") -> Image.Image:
+    """The scene caption. hi: index of the word being spoken (narrated episodes), drawn in the accent colour.
+    stat: the series' running stat for this episode (stat_badge)."""
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     bg = _rgb(series.color("bg"))
@@ -103,6 +121,8 @@ def caption_overlay(series: Series, text: str, n: int, hi: int | None = None) ->
         y += 74
     d.text((80, 90), f"{series.title} / EP {n}", font=_font(series.font("head"), 40), fill=_rgb(series.color("fg")),
            stroke_width=2, stroke_fill=bg)
+    if stat:
+        stat_badge(d, series, stat)
     return im
 
 
@@ -158,9 +178,22 @@ def card(series: Series, kind: str, ep: dict) -> Image.Image:
         centred("Next episode: REWIND. Back to the choice.", body(56), y + 80)
     else:  # the choice
         ch = ep["choice"]
+        from .votes import call_line, vote_words
+        words = vote_words(ch)
         y = centred(series.cfg.get("vote_line", "YOU DECIDE."), head(64), 420, acc)
         y = centred(ch["question"], head(92), y + 50)
         y += 70
+        if words:   # owner 2026-12-02 (Milton reel): "Comment one word", each option a big word + a small joke or cost
+            notes = ch.get("notes") or {}
+            for letter, label in ch["options"].items():
+                y = centred(words[letter], head(120), y, acc)
+                y = centred(label, body(54), y + 4)
+                if notes.get(letter):
+                    y = centred(str(notes[letter]), body(40), y + 2, tuple((a + b) // 2 for a, b in zip(fg, bg)))
+                y += 60
+            y = centred("Comment one word: " + call_line(ch) + ".", head(64), y + 20, acc)
+            centred("Voting closes in 24 h. No votes? The story chooses.", body(46), y + 20)
+            return im
         for letter, label in ch["options"].items():
             d.rectangle([110, y, 250, y + 140], fill=acc)
             lf = head(100)
@@ -313,15 +346,15 @@ def build(series: Series, ep: dict, pictures: list[bytes], out: Path) -> Path:
                                                "csv=p=0", str(c)], capture_output=True, text=True).stdout)
                          for c in clips)
                 spoken.append((at + LEAD, audio))
-                ovs = [(caption_overlay(series, scene["text"], ep["n"], hi=None), 0.0)]
-                ovs += [(caption_overlay(series, scene["text"], ep["n"], hi=k), LEAD + w0)
+                ovs = [(caption_overlay(series, scene["text"], ep["n"], hi=None, stat=str(ep.get("stat") or "")), 0.0)]
+                ovs += [(caption_overlay(series, scene["text"], ep["n"], hi=k, stat=str(ep.get("stat") or "")), LEAD + w0)
                         for k, (_, w0, _) in enumerate(words)]
                 p = tmp / f"c{len(clips):02d}.mp4"
                 _clip_karaoke(cover(raw), secs, p, ovs)
                 clips.append(p)
             else:
                 add(cover(raw), float(scene["seconds"]), zoom=True,
-                    overlay=caption_overlay(series, scene["text"], ep["n"]))
+                    overlay=caption_overlay(series, scene["text"], ep["n"], stat=str(ep.get("stat") or "")))
         add(card(series, "death" if ep.get("death") else "choice", ep),
             CARD_SECONDS["death" if ep.get("death") else "choice"])
         lst = tmp / "list.txt"

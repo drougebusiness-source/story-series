@@ -74,8 +74,9 @@ def next_slot(slot_hour: int, now: datetime) -> datetime:
 
 
 def captions(c: dict, post: dict, slot: datetime) -> dict:
-    opts = "\n".join(f"{k}: {v}" for k, v in post["options"].items())
-    letters = " or ".join(post["options"])
+    words = votes.vote_words(post)
+    opts = "\n".join(f"{words.get(k, k)}: {v}" for k, v in post["options"].items())
+    letters = votes.call_line(post)
     hook = f"{post['hook']}\n\n" if post.get("hook") else ""
     body = f"{hook}EP {post['n']}: {post['title']}\n\n{post['question']}\n{opts}\n\n"
     tags = c.get("hashtags", "")
@@ -84,7 +85,7 @@ def captions(c: dict, post: dict, slot: datetime) -> dict:
         "yt_desc": (f"{body}Comment {letters}. Voting closes {close_words(slot)}. Most votes wins (YouTube and "
                     f"Instagram @{c.get('handle', '')} together). No votes? The story chooses.\n\n"
                     f"New episodes every Monday, Wednesday and Friday.\n\n{tags} #shorts"),
-        "tiktok": (f"{body}Vote A or B on our Instagram @{c.get('handle', '')} or YouTube. Voting closes "
+        "tiktok": (f"{body}Vote {letters} on our Instagram @{c.get('handle', '')} or YouTube. Voting closes "
                    f"{close_words(slot)}. New episodes Mon/Wed/Fri.\n\n{tags}"),
     }
 
@@ -244,7 +245,8 @@ def schedule(slug: str, ep: str, video: Path | None = None, post: dict | None = 
         video = ROOT / "out" / "cartoon" / gate["file"]
         script = yaml.safe_load((ROOT / slug / "cartoon" / f"{ep}.yaml").read_text(encoding="utf-8"))
         post = {"n": n, "title": script["title"], "question": script["choice"]["question"],
-                "options": script["choice"]["options"], "hook": script.get("hook", "")}
+                "options": script["choice"]["options"], "hook": script.get("hook", ""),
+                **({"words": script["choice"]["words"]} if script["choice"].get("words") else {})}
     slot = next_slot(int(c["slot_central"]), datetime.now(timezone.utc))
     text = captions(c, post, slot)
     data = load_log(slug)
@@ -290,7 +292,7 @@ def add_youtube_votes(slug: str) -> int:
         return 0
     opts = list(ep["choice"]["options"])
     close = ep.get("close_at") or iso(close_time(datetime.strptime(ep["posted_at"], "%Y-%m-%dT%H:%M:%S%z")))
-    yt = votes.tally(youtube_comments(slug, vid), opts, ep["posted_at"], "", close)
+    yt = votes.tally(youtube_comments(slug, vid), opts, ep["posted_at"], "", close, votes.vote_words(ep["choice"]))
     ig = ep["result"]
     counts = {o: ig.get("counts", {}).get(o, 0) + yt["counts"][o] for o in opts}
     total = sum(counts.values())

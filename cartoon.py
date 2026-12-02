@@ -190,7 +190,11 @@ class Episode:
                                             f" Locked-off camera unless the action "
                                             f"says otherwise. The background set must stay completely still and "
                                             f"unchanged for the whole shot; only characters and effects move. Limited "
-                                            f"TV animation: clear poses and holds. {self.talk(shot)}" + (self.say_it(shot) or SOUND), secs))
+                                            f"TV animation: clear poses and holds. "
+                                            # reels 12-01 (Disney principles, "directed vs described"): direct the motion
+                                            f"Every big move has a small anticipation before it, travels in a smooth arc, "
+                                            f"and has follow-through and a brief settle after it; hold a beat on the one "
+                                            f"key moment of the shot. {self.talk(shot)}" + (self.say_it(shot) or SOUND), secs))
                     self.spent += secs * PRICE_PER_SECOND
                     print("shot", i)
             # shot lengths fitted to the voice lines (lip-synced shots keep their own length): needs the shots made
@@ -342,7 +346,8 @@ class Episode:
 
     def _finish(self, raw: Path, shot: dict, secs: float, out: Path, ov: Path) -> Path:
         """Shot clip of exactly `secs`: a shot that needs more room for its line plays up to 20% slower, then holds."""
-        reel.caption_overlay(self.s, shot.get("caption", ""), int(self.ep_name.removeprefix("ep"))).save(ov)   # was 1: EP2 showed "EP 1" (owner 12-01)
+        reel.caption_overlay(self.s, shot.get("caption", ""), int(self.ep_name.removeprefix("ep")),
+                            stat=str(self.ep.get("stat") or "")).save(ov)   # was 1: EP2 showed "EP 1" (owner 12-01)
         have = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                      str(raw)], capture_output=True, text=True, check=True).stdout)
         slow = min(1.2, secs / have) if secs > have else 1.0

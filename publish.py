@@ -50,7 +50,8 @@ def main(slug: str, ep: str, replace: bool = False) -> int:
     choice = script["choice"]
     name = f"{slug}-ep{n}.mp4"
     post = {"n": n, "series": slug, "title": script["title"], "question": choice["question"],
-            "options": choice["options"], "hook": script.get("hook") or first_line(script), "video": name, "size": video.stat().st_size, "qa_pass": True,
+            "options": choice["options"], **({"words": choice["words"]} if choice.get("words") else {}),
+            "hook": script.get("hook") or first_line(script), "video": name, "size": video.stat().st_size, "qa_pass": True,
             "thumb_offset_ms": max(0, duration_ms(video) - COVER_FROM_END_MS)}
     tag = f"{slug}-ep{n}"
     with tempfile.TemporaryDirectory() as d:

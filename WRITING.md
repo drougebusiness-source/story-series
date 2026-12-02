@@ -24,7 +24,7 @@ Six hook shapes that work. Each one comes from a reel that's winning right now:
 |---|---|---|
 | **The Rule** | State a strange law of this world, plus the one thing you must never do. The viewer knows it will be broken. | "The Visit" (rearend_stories): the dead come back for one day, and you must never tell them. |
 | **You Are There** | "Imagine you're..." with a small, exact scene (where, what time, how many people), then one wrong detail. | "Don't Open the Doors" (3 AM Choices): the last subway car at midnight, three strangers. |
-| **The Wrong Detail** | A normal scene with one thing that shouldn't be there, or something missing that should be. | The old woman is no longer in her seat. |
+| **The Wrong Detail** | A normal scene with one thing that shouldn't be there, or something missing that should be. | The old woman is no longer in her seat. / "Four feet are sticking out of the blanket. None of them are his." (Milton, comedy) |
 | **Flash-forward** | Open at the worst moment, then jump back. "Day 203. Three flashlights crossed the frozen yard." | JIC full videos (cold open) |
 | **The Confession** | The narrator admits a mistake before we know what it is. "I had eleven cans of soup. I gave away the wrong one." | |
 | **What If, by days** | An absurd premise, then a Monday-to-Sunday escalation told with a straight face. | "What if your dad woke up Jamaican" (puretheories) |
@@ -87,6 +87,9 @@ inevitable*: when the reveal lands, the viewer replays the story and sees it was
   a candle that's just gone out, the hum that stops.
 - **Dialogue is subtext.** People don't say what they feel; they say what they want and hide the rest. Keep it
   short, let people interrupt each other, and give each character one line that reveals what they want.
+- **Deadpan comedy = the world reacts to the character** (reel: Milton the Chud, 2026-12-02). Short flat
+  sentences, each one a small picture: "The automatic doors don't open. He waves. They think about it." /
+  "He puts the rose in an energy drink can. It's the nicest thing in the room." Never explain the joke.
 - **A narrator with a pulse.** The narrator can be wry, scared or tender, but never neutral. Keep a straight face
   for comedy and stay calm for horror; calm horror is scarier.
 
@@ -119,7 +122,7 @@ Search every draft for these and rewrite each one you find.
 
 ## 7. Formats
 
-**Story-series Reels** (35-75 s, 5-8 shots; each shot has a caption of 140 characters or fewer and usually a
+**Story-series Reels** (15-29 s, never over 30, owner 11-16/12-01; 4-7 shots; each shot has a caption of 140 characters or fewer and usually a
 spoken line):
 - 0-3 s: hook (section 1).
 - 3-15 s: the world, who these people are, and what is at stake, in concrete terms. This is the owner's rule:
@@ -132,6 +135,22 @@ spoken line):
   *inside the story*: "Ezra copied his sister's file." Never "Last time, the story chose", never "Last time, you
   chose", never "Option B won" (owner 12-01: "you can just say what the decision was"). Then straight on: "Now
   the chip is in his shoe, and Kols is searching everyone at the gate."
+- **The vote is a two-door moral choice, not a coin flip** (reel: creativestorydiy "Sealed tung pt 2", 12-01).
+  Both doors look the same size, but each one says something about who the hero is (save the stranger or keep
+  the secret, not left tunnel or right tunnel). People vote for who they want the hero to be. Name each option
+  in 1-3 concrete words, and when there's room add a tiny line that's a joke or a cost ("TRASH: 46 cans. He
+  counted.") (reel: Milton the Chud, 12-02).
+  **In the episode yaml (built 12-02, owner approved):** `choice.words: {A: SWALLOW, B: PASS}` (one plain word
+  each, all different; viewers comment the word, letters still count) and optional `choice.notes: {A: "...",
+  B: "..."}` (the small joke or cost line under each word). The quality gate fails bad words.
+- **The running stat (owner approved 12-02).** Each series keeps one number on screen in the top-right corner
+  of every shot, and the votes move it: `stat: "SUSPICION 35%"` at the top of the episode yaml. Pick a name
+  that fits the world (COMPLIANT: SUSPICION; Driftborn: HULL; Roll for Fate: HP; Last Draft: LIGHT LEFT) and
+  keep it the same all season. Each episode changes it by what the last vote cost, and the script review shows
+  the owner the new value. It shows what the viewers' choice did before a word is said.
+- **Plant early, pay off late, loop the ending** (reel: 3amchoicess "Don't Open the Doors" ep 5). A warning in
+  episode 1 becomes the twist in the finale; the reveal can come in a reflection (glass, mirror, phone screen);
+  the last shot can echo the very first so the series feels like it closes a circle.
 - Character entrances are shown, mouths move when people talk, and a world looks the same every time
   (story-series memory rules).
 
@@ -147,6 +166,17 @@ format):
 **JIC myth Shorts:** the hook is someone about to make the mistake. The myth is the trap. The truth lands at
 about 70% through, and the final beat shows the right move, then the Short ends: no "kit list is on our
 channel page" line any more.
+- **Open-loop bridges (owner flagged this reel "THIS", robin_linkerpro, adopted 2026-12-02).** Shape: hook →
+  one-line lead (why it matters to *you*) → point 1 → bridge → point 2 → bridge → payoff. A bridge is one short
+  line that promises something bigger is coming before the current point is done: "But that's not what kills
+  people." / "And the second mistake is worse." Each bridge is 4-8 words and must be *true*: the next point has
+  to actually be bigger, or the trick backfires. Keep the whole Short under 30 s; if two bridges don't fit, use
+  one. No bridge after the payoff: the Short just ends.
+- **The fix ladder (reel: "Lost in the jungle?" bamboo house, 9M views/month channel, 2026-12-02).** Each fix
+  causes the next problem: build a bed → *but* bugs crawl in → *so* legs → *but* the ground floods → *so* stilts
+  → *but* rain → *so* a roof. Name each fix in one word as it lands ("Stilts." "Thatch."), so the viewer feels
+  they're learning a skill. Then the turn: "But the snake isn't what kills you out here. The mosquito is." It
+  fits JIC perfectly: a survival build in 4-5 rungs, the real killer last. One picture per rung.
 
 ## 8. The writer's loop (every script, every time)
 
