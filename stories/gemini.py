@@ -140,6 +140,10 @@ class Painter:
         body = {"model": IMAGE_MODEL, "input": [{"type": "text", "text": prompt}],
                 "response_format": {"type": "image", "mime_type": "image/jpeg", "aspect_ratio": aspect,
                                     "image_size": IMAGE_SIZE}}
+        import budget
+
+        budget.check(COST_PER_IMAGE.get(IMAGE_SIZE, 0.05), "story picture")
+        budget.record(COST_PER_IMAGE.get(IMAGE_SIZE, 0.05), "stories", "picture")
         try:
             out = _post(f"{API}/interactions", body)
         except FileNotFoundError:  # no Interactions API for this model: the classic call

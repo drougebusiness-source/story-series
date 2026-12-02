@@ -40,6 +40,10 @@ CHOICE = {"question": "Something is standing behind him.", "options": {"A": "Tur
 
 
 def animate(first_frame: bytes, prompt: str, seconds: int) -> bytes:
+    import budget
+
+    budget.check(seconds * PRICE_PER_SECOND, "video clip")
+    budget.record(seconds * PRICE_PER_SECOND, "stories", f"{seconds}s video clip")
     body = {"model": VIDEO_MODEL,
             "input": [{"type": "image", "data": base64.b64encode(first_frame).decode(), "mime_type": "image/jpeg"},
                       {"type": "text", "text": prompt}],
