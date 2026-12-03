@@ -38,6 +38,22 @@
           "B": []
         }
       }
+    },
+    {
+      "n": 2,
+      "title": "The Copy",
+      "kind": "cartoon",
+      "choice": {
+        "question": "Kols is checking shoes. Destroy the chip, or bluff past him?",
+        "options": {
+          "A": "Destroy the chip before the gate",
+          "B": "Keep it and bluff past Kols"
+        }
+      },
+      "media_id": "18102022982679785",
+      "permalink": "https://www.instagram.com/reel/Dgd1B50ijmN/",
+      "posted_at": "2026-12-03T00:21:08+0000",
+      "close_at": "2026-12-03T18:00:00+0000"
     }
   ]
 }
