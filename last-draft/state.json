@@ -38,6 +38,22 @@
           "B": []
         }
       }
+    },
+    {
+      "n": 2,
+      "title": "Quarantine",
+      "kind": "cartoon",
+      "choice": {
+        "question": "Rook loaded one bullet. Let him, or lock Dani in the lab?",
+        "options": {
+          "A": "Let Rook handle it",
+          "B": "Lock her in the chem lab and find medicine"
+        }
+      },
+      "media_id": "17923423068460168",
+      "permalink": "https://www.instagram.com/reel/DgjFc9GqzrG/",
+      "posted_at": "2026-12-05T01:20:48+0000",
+      "close_at": "2026-12-06T18:00:00+0000"
     }
   ]
 }
