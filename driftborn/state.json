@@ -73,6 +73,26 @@
         "like_count": 0,
         "views": 115
       }
+    },
+    {
+      "n": 3,
+      "title": "Distress Call",
+      "kind": "cartoon",
+      "choice": {
+        "question": "A pilot is falling toward the dunes, and the Concord sees it too. Rescue her, or hide?",
+        "options": {
+          "A": "Reach the crash site first",
+          "B": "Let the Concord find her"
+        },
+        "words": {
+          "A": "RESCUE",
+          "B": "HIDE"
+        }
+      },
+      "media_id": "17906720817378690",
+      "permalink": "https://www.instagram.com/reel/Dg2bmeDO3sD/",
+      "posted_at": "2026-12-12T13:39:53+0000",
+      "close_at": "2026-12-13T18:00:00+0000"
     }
   ]
 }
