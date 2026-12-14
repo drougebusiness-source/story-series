@@ -92,7 +92,26 @@
       "media_id": "17906720817378690",
       "permalink": "https://www.instagram.com/reel/Dg2bmeDO3sD/",
       "posted_at": "2026-12-12T13:39:53+0000",
-      "close_at": "2026-12-13T18:00:00+0000"
+      "close_at": "2026-12-13T18:00:00+0000",
+      "result": {
+        "counts": {
+          "A": 0,
+          "B": 0
+        },
+        "total": 0,
+        "winner": null,
+        "share": 0,
+        "voters": {
+          "A": [],
+          "B": []
+        }
+      },
+      "stats": {
+        "id": "17906720817378690",
+        "comments_count": 1,
+        "like_count": 0,
+        "views": 19
+      }
     }
   ]
 }
