@@ -92,7 +92,26 @@
       "media_id": "18128676574939099",
       "permalink": "https://www.instagram.com/reel/DhCLACVSTpo/",
       "posted_at": "2026-12-17T03:05:43+0000",
-      "close_at": "2026-12-17T18:00:00+0000"
+      "close_at": "2026-12-17T18:00:00+0000",
+      "result": {
+        "counts": {
+          "A": 0,
+          "B": 0
+        },
+        "total": 0,
+        "winner": null,
+        "share": 0,
+        "voters": {
+          "A": [],
+          "B": []
+        }
+      },
+      "stats": {
+        "id": "18128676574939099",
+        "comments_count": 1,
+        "like_count": 0,
+        "views": 113
+      }
     }
   ]
 }
