@@ -35,7 +35,7 @@ def iso(t: datetime) -> str:
 
 
 POST_DAYS = (0, 2, 4)        # Monday, Wednesday, Friday (Central)
-LATE_LIMIT = timedelta(hours=12)
+LATE_LIMIT = timedelta(hours=18)
 
 
 def due_slot(slot_hour: int, now: datetime) -> datetime | None:

@@ -100,7 +100,7 @@ def test_due_slot():
     # Friday 6 PM Central = Sat 00:00 UTC (CST)
     assert schedule.due_slot(18, utc("2026-11-20T23:30:00")) is None                       # 5:30 PM: not yet
     assert schedule.due_slot(18, utc("2026-11-21T06:56:00")) == utc("2026-11-21T00:00:00")  # the late run: still due
-    assert schedule.due_slot(18, utc("2026-11-21T18:00:00")) is None                       # 18 h late: wait for Monday
+    assert schedule.due_slot(18, utc("2026-11-21T19:00:00")) is None                       # 19 h late: wait for Monday
     assert schedule.due_slot(21, utc("2026-11-24T03:20:00")) == utc("2026-11-24T03:00:00")  # Monday 9 PM
 
 
